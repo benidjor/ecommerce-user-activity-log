@@ -102,7 +102,7 @@
 - **무엇**: `marts.duckdb`를 SQL로 읽어 인터랙티브 대시보드(필터·드릴다운) 제공. **Streamlit Community Cloud**에 public repo에서 배포 → 면접관 웹 열람(맥북 꺼져도 OK).
 - **인터페이스**: `dashboard/streamlit_app.py`(Python). `duckdb.connect("marts.duckdb")` 또는 `st.connection`. 차트는 Streamlit 위젯/Plotly.
 - **의존**: 커밋된 `marts.duckdb`(§3.4). 호스팅 DB·시크릿 불필요(파일 DB라 시크릿 없음).
-- **운영 노트**: 무료 티어는 유휴 시 슬립 → 클릭 시 **콜드스타트 ~30–60s**(앱 의존성 최소화로 단축). 슬립/장애 시 **정적(A)이 즉시 폴백**이라 열람 보장.
+- **운영 노트**: 무료 티어는 유휴 시 슬립 → 클릭 시 **콜드스타트 약 30–60s**(앱 의존성 최소화로 단축). 슬립/장애 시 **정적(A)이 즉시 폴백**이라 열람 보장.
 - **언어**: Streamlit은 Python 전용(Scala 불가). 대시보드 레이어라 제약 밖.
 
 ### 3.7 Discord 알람
@@ -119,14 +119,14 @@
 **비가산성**: count-distinct 지표(WAU/MAU/리텐션)는 **비가산(non-additive)** — 일별 distinct를 합쳐 주별 distinct를 만들 수 없다. 따라서 가산 fact와 비가산 마트를 나눈다.
 
 ### 4.1 차원 + 가산 팩트 (스타)
-- **`dim_date`** — 날짜 차원. `date_key(yyyy-MM-dd)`, `iso_week(월요일)`, `month`, `dow`, `is_weekend`. SQL `sequence`로 생성. (~62행)
-- **`dim_event_type`**(선택) — view/cart/purchase 등 퍼널 차원. (~5행)
-- **`fact_daily_activity`** — **집계 fact**(원자 fact 아님). 그레인 = `event_date × event_type`(≈62×5 = **~300행**). 측정: `event_count`, `distinct_users`(그 날·타입 distinct), `distinct_sessions`, `revenue(sum price where purchase)`. **가산 측정**(event_count·revenue)은 주/월 재집계 가능. (원자 단위가 필요하면 `fact_events`≈Silver 복제 — 범위 밖)
+- **`dim_date`** — 날짜 차원. `date_key(yyyy-MM-dd)`, `iso_week(월요일)`, `month`, `dow`, `is_weekend`. SQL `sequence`로 생성. (약 62행)
+- **`dim_event_type`**(선택) — view/cart/purchase 등 퍼널 차원. (약 5행)
+- **`fact_daily_activity`** — **집계 fact**(원자 fact 아님). 그레인 = `event_date × event_type`(≈62×5 = **약 300행**). 측정: `event_count`, `distinct_users`(그 날·타입 distinct), `distinct_sessions`, `revenue(sum price where purchase)`. **가산 측정**(event_count·revenue)은 주/월 재집계 가능. (원자 단위가 필요하면 `fact_events`≈Silver 복제 — 범위 밖)
 
 ### 4.2 비가산 지표 마트 (Silver 직접 집계)
 - **`mart_dau`** — `event_date`별 distinct user/session. (일 그레인 distinct는 fact에서 읽어도 됨)
 - **`mart_wau`** — ISO주별 distinct user/session. (기존 `sql/wau.sql` 승계)
-- **`mart_mau`** — KST 월별 distinct user. (데이터 2개월 → 점 2~3개, 한계 명시)
+- **`mart_mau`** — KST 월별 distinct user. (데이터 2개월 → 점 2–3개, 한계 명시)
 - **`mart_stickiness`** — DAU/MAU(또는 DAU/WAU) 비율.
 - **`mart_funnel`** — 단계별(view→cart→purchase) distinct user·전환율(기간 전체 + 주별).
 - **`mart_revenue`** — 주별 결제금액, AOV(=결제금액/구매수).
@@ -201,7 +201,7 @@
 - **Phase 3 — Streamlit 앱**: `dashboard/streamlit_app.py`(DuckDB 읽기) → Streamlit Cloud 배포. 산출: 인터랙티브 웹 대시보드.
 - **Phase 4 — Airflow DAG**: Bronze→Silver→Gold→export→build 오케스트레이션 + Discord 콜백. 산출: 일별 흐름 시연(어필의 핵심).
 
-각 Phase는 갱신된 main에서 분기 → PR(base=main) → squash 머지(스택 금지, 기존 규칙). Phase 1까지는 인프라 0, Phase 2~3이 서빙, Phase 4가 오케스트레이션 캡스톤.
+각 Phase는 갱신된 main에서 분기 → PR(base=main) → squash 머지(스택 금지, 기존 규칙). Phase 1까지는 인프라 0, Phase 2–3이 서빙, Phase 4가 오케스트레이션 캡스톤.
 
 ---
 
@@ -295,8 +295,8 @@ Phase 3 Streamlit은 **보류·선택**으로 둔다. 사용자가 Streamlit을 
 | P4-3 | Airflow 런타임 | **standalone + venv**(SQLite + SequentialExecutor, `airflow standalone`) | 단일 명령 구동·최소 설치·재현 쉬움. DAG가 순차 체인 + 무거운 Spark 잡 하나씩이라 **병렬성(LocalExecutor/Postgres·Docker의 이점)이 무의미**. SQLite/Sequential엔 동시쓰기 없어 락 이슈도 없음. 공식 "개발용" 한계는 README에 명시(프로덕션=LocalExecutor+Postgres→Celery/K8s 확장) |
 | P4-4 | 장애 시연 | **2모드** — (a) 자동 복구 + (b) 수동 복구 | "자동 vs 수동 복구"라는 개념 공간을 중복 없이 덮음. 요구사항은 복구 *장치 구현*이지 *전 장애 연출*이 아님 → 나머지 장애 유형은 장치만 구현하고 README 글로 커버(과설계 회피) |
 | P4-5 | 결함 주입 위치 | **핵심 변환 코드 밖에 격리**(데모 토글은 DAG/데모 영역에만) | 운영 비즈니스 로직(Silver/Gold)에 `if VAR: raise`를 박지 않음(냄새 회피). 토글은 명확히 라벨된 데모 스위치 |
-| P4-6 | 백필 경계 | `@daily`·`catchup=True`·`start_date=2019-10-01`·**`end_date=2019-12-01`** | catchup이 backfill을 겸함(§9). end_date로 데이터 창에 가둬 2026까지 ~2,300 빈 run 폭주 방지 |
-| P4-7 | 데모 구동 범위 | **소형 대표 구간 2019-10-01~10-07(7일)** | 전체 마트는 배치 backfill로 이미 존재. 데모 목적은 *일별 흐름 시연* → 7일이면 catchup 그래프·장애 2모드 증명에 충분. "전체는 동일 DAG의 start/end 확장"을 README 명시. 노트북 부담·스크린샷 장황 회피 |
+| P4-6 | 백필 경계 | `@daily`·`catchup=True`·`start_date=2019-10-01`·**`end_date=2019-12-01`** | catchup이 backfill을 겸함(§9). end_date로 데이터 창에 가둬 2026까지 약 2,300 빈 run 폭주 방지 |
+| P4-7 | 데모 구동 범위 | **소형 대표 구간 2019-10-01–10-07(7일)** | 전체 마트는 배치 backfill로 이미 존재. 데모 목적은 *일별 흐름 시연* → 7일이면 catchup 그래프·장애 2모드 증명에 충분. "전체는 동일 DAG의 start/end 확장"을 README 명시. 노트북 부담·스크린샷 장황 회피 |
 
 ### 12.2 DAG `activity_daily` 구성 (§2 구체화)
 
@@ -335,7 +335,7 @@ Airflow 콜백 의미: `on_retry`=실패+retry 남음(매번), `on_failure`=retr
 | 파일 | 책임 | 의존 |
 |---|---|---|
 | `src/main/scala/com/activitylog/DailySplitter.scala` (+ Spec) | 월 CSV → KST `event_date` partitionBy → `data/daily/` (Phase 0) | `Schema.Raw`·`TimeUtils` 재사용 |
-| `airflow/dags/activity_daily.py` | DAG 정의(task1~5 + 게이트 + retry + catchup + start/end) | spark-submit jar·`sql/gold`·`dashboard/*.py` |
+| `airflow/dags/activity_daily.py` | DAG 정의(task1–5 + 게이트 + retry + catchup + start/end) | spark-submit jar·`sql/gold`·`dashboard/*.py` |
 | `airflow/callbacks/discord.py` | on_retry/on_failure/on_success → Discord 웹훅(run 메타·에러·링크) | Airflow Variable/env(웹훅 URL, 미커밋) |
 | `airflow/requirements.txt` | `apache-airflow==2.x` + 공식 constraint | — |
 | `docs/runbook/airflow.md` | venv·`airflow standalone` 셋업 + 백필 구동 + 장애 2모드 재현 절차 | — |

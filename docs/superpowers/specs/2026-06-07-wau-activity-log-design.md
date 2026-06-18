@@ -120,7 +120,7 @@ session_id    = concat(user_id, "_", unix_timestamp(session_start))
 **(1) 쓰기 안전 (write-path)**
 - **staging 정리**: 잡 시작 시 `_staging/event_date=D/` 잔여물 삭제(이전 크래시 찌꺼기 제거) 후 새로 씀 → 재처리 오염 방지.
 - **원자 교체**: staging에 완전히 쓴 뒤 `rename`으로 최종 파티션 교체(부분 쓰기로 인한 깨진 파티션 방지). 순수 parquet `.mode(overwrite)`는 비트랜잭셔널. 로컬/HDFS는 rename 원자적, **S3는 비원자(copy+delete) → 프로덕션은 Iceberg/Delta committer로 승급**.
-- **검증 게이트 (Audit-Write-Audit-Publish, 책 Ch9) — core, 최소 형태**: 교체 *전에* staging sanity 단언 **3~5개**만 — ①행수>0 ②키(`user_id`,`event_time`) not null ③출력 행수가 입력(dedup 후) 대비 합리적 범위 ④결과 파티션 날짜==기대. **실패 시 교체 중단 + 알람** → "성공적으로 쓰레기 발행" 방지. (품질 프레임워크(GE/Deequ)는 과잉 → 미사용)
+- **검증 게이트 (Audit-Write-Audit-Publish, 책 Ch9) — core, 최소 형태**: 교체 *전에* staging sanity 단언 **3–5개**만 — ①행수>0 ②키(`user_id`,`event_time`) not null ③출력 행수가 입력(dedup 후) 대비 합리적 범위 ④결과 파티션 날짜==기대. **실패 시 교체 중단 + 알람** → "성공적으로 쓰레기 발행" 방지. (품질 프레임워크(GE/Deequ)는 과잉 → 미사용)
 
 **(2) 완료 신호 & 관측**
 - **`_SUCCESS` 마커**: 파티션별로 **맨 마지막**에 생성(Readiness Marker). 소비자는 마커 있는 파티션만 읽음.

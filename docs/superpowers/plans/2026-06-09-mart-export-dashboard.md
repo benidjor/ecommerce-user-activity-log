@@ -910,7 +910,7 @@ Expected: 10 마트 export + `built dashboard/site/index.html`. `open dashboard/
 - [ ] **Step 3: 커밋 트리·상태 확인**
 
 Run: `git status && git log --oneline origin/main..HEAD`
-Expected: 워킹트리 clean(`dashboard/site/` 미추적·무시됨), Task 1~7 커밋 7개, `dashboard/marts.duckdb` 추적됨.
+Expected: 워킹트리 clean(`dashboard/site/` 미추적·무시됨), Task 1–7 커밋 7개, `dashboard/marts.duckdb` 추적됨.
 
 - [ ] **Step 4: push + PR 생성**
 

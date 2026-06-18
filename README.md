@@ -1,6 +1,6 @@
 # e-commerce 사용자 Activity 로그 → Spark Application + WAU
 
-2019년 10~11월 e-commerce 이벤트 CSV (약 13.7GB)를 단계적으로 가공해 Hive External Table로 제공하고,<br> WAU 2종을 Spark Application을 통해 측정하는 데이터 파이프라인.
+2019년 10–11월 e-commerce 이벤트 CSV (약 13.7GB)를 단계적으로 가공해 Hive External Table로 제공하고,<br> WAU 2종을 Spark Application을 통해 측정하는 데이터 파이프라인.
 
 | 단계 | 내용 |
 |---|---|
@@ -126,7 +126,7 @@ raw CSV (UTC)          Spark App (Scala)
 
 ## 3. WAU 실측 결과
 
-**전체 Oct+Nov backfill (파티션 62개, 2019-10-01~2019-12-01 KST) 기준, 실제 `spark-sql` 실행 결과.**
+**전체 Oct+Nov backfill (파티션 62개, 2019-10-01–2019-12-01 KST) 기준, 실제 `spark-sql` 실행 결과.**
 
 전문: [results/wau_users.txt](results/wau_users.txt) · [results/wau_sessions.txt](results/wau_sessions.txt)
 
@@ -158,11 +158,11 @@ FROM activity GROUP BY 1 ORDER BY 1;
 해석:
 
 - **두 지표의 정의 차이** — user WAU는 주별 고유 사용자 수, session WAU는 주별 고유 세션 수.
-  - `session_id`에 `user_id`가 포함되고 한 사용자가 보통 한 주에 여러 세션을 만들므로, 매주 session WAU가 user WAU보다 큼 (위 표의 `sessions / users` 비율 약 1.9~3.1배)
-- **활성 사용자 규모** — user WAU는 주당 약 82만~154만 명 범위에서 변동.
-  - 10월에는 약 105만~109만 명으로 비교적 평탄하다가 11월 들어 130만~154만 명으로 상승.
-- **11월 중순 세션 급증** — 11-11 시작 주에 session WAU가 4.75M로 다른 주 (약 2.1~2.9M)보다 크게 튐.
-  - 같은 구간의 원본 행수 급증 (11/15~17)과 일치 — 사용자 수 증가폭보다 세션·이벤트 증가폭이 커서 `sessions / users` 비율도 3.08로 유일하게 3을 넘음 (1인당 활동량이 늘어난 구간으로 해석)
+  - `session_id`에 `user_id`가 포함되고 한 사용자가 보통 한 주에 여러 세션을 만들므로, 매주 session WAU가 user WAU보다 큼 (위 표의 `sessions / users` 비율 약 1.9–3.1배)
+- **활성 사용자 규모** — user WAU는 주당 약 82만–154만 명 범위에서 변동.
+  - 10월에는 약 105만–109만 명으로 비교적 평탄하다가 11월 들어 130만–154만 명으로 상승.
+- **11월 중순 세션 급증** — 11-11 시작 주에 session WAU가 4.75M로 다른 주 (약 2.1–2.9M)보다 크게 튐.
+  - 같은 구간의 원본 행수 급증 (11/15–17)과 일치 — 사용자 수 증가폭보다 세션·이벤트 증가폭이 커서 `sessions / users` 비율도 3.08로 유일하게 3을 넘음 (1인당 활동량이 늘어난 구간으로 해석)
 - **Week 경계 주의** — 첫 주 (09-30)는 데이터가 10-01부터 시작, 마지막 주 (11-25)는 12-01 파티션까지만 존재.
   - 둘 다 7일이 채워지지 않은 부분 주라, 추세 비교 시 이 두 점은 과소 집계로 읽어야 함.
 
