@@ -715,8 +715,8 @@ event_type 보정 등 SQL 변경이 있었으면 커밋. 산출물(`output/gold/
 
 ## Self-Review 메모 (작성자 체크)
 
-- **스펙 커버리지**: §4.1 차원+fact → Task 1·2. §4.2 비가산 마트(dau/wau/mau/stickiness/funnel/revenue/cvr/retention) → Task 3~8. §3.3 SQL SoT + 얇은 러너 → Task 1. §7 테스트(비가산성·퍼널·CVR div-zero·리텐션 코호트) → 각 Task 테스트로 커버.
+- **스펙 커버리지**: §4.1 차원+fact → Task 1·2. §4.2 비가산 마트(dau/wau/mau/stickiness/funnel/revenue/cvr/retention) → Task 3–8. §3.3 SQL SoT + 얇은 러너 → Task 1. §7 테스트(비가산성·퍼널·CVR div-zero·리텐션 코호트) → 각 Task 테스트로 커버.
 - **가드레일(§1.1) 준수**: 제출용 WAU 정본은 `sql/wau.sql`(Hive activity), `mart_wau`는 대시보드용 추가본 — Task 9 Step 4에서 동일 수치 회귀 검증. Gold는 parquet+Hive로 등록(DuckDB는 Phase 2).
-- **범위 밖(후속 Phase)**: DuckDB export·정적/Streamlit 대시보드(Phase 2~3), Airflow DAG·DailySplitter·Discord(Phase 4).
+- **범위 밖(후속 Phase)**: DuckDB export·정적/Streamlit 대시보드(Phase 2–3), Airflow DAG·DailySplitter·Discord(Phase 4).
 - **타입 일관성**: 러너 `build(spark, sqlDir, name)` 시그니처를 전 Task가 동일 사용. 마트는 모두 `activity`만 의존.
 - **가정**: event_type 리터럴(view/cart/purchase)은 Task 9 Step 1에서 실데이터로 검증 후 필요 시 보정.

@@ -11,7 +11,7 @@
 **PR 전략(스택 금지·각 Phase main에서 분기):**
 - 본 브랜치 `docs/airflow-phase0-4-design` = **문서 PR**(스펙 §12 + 본 계획서).
 - **Phase 0 PR** = Task 1(DailySplitter). 갱신된 main에서 분기.
-- **Phase 4 PR** = Task 2~6. Phase 0 머지 후 갱신된 main에서 분기.
+- **Phase 4 PR** = Task 2–6. Phase 0 머지 후 갱신된 main에서 분기.
 
 ---
 
@@ -711,7 +711,7 @@ git commit -m "docs(readme): Airflow·DailySplitter 언어 경계·복구 장치
 **Spec coverage (스펙 §12 대비):**
 - §12.0 Phase 3 보류 — 본 계획은 Phase 0+4만 다룸(정합).
 - §12.1 P4-1 시연 매체 → Task 5·6(README 시연 자료). P4-2 BashOperator → Task 4. P4-3 standalone → Task 2. P4-4/P4-5 장애 2모드·토글 격리 → Task 4(토글)·Task 5(2모드). P4-6 백필 경계 → Task 4(start/end/catchup) + test_catchup_and_bounds. P4-7 데모 구간 → Task 5 §4.
-- §12.2 DAG task1~5 + repair(MSCK)·Derby 공유·env → Task 4 + Task 5 §2~3. ✅
+- §12.2 DAG task1–5 + repair(MSCK)·Derby 공유·env → Task 4 + Task 5 §2–3. ✅
 - §12.3 장애 2모드·콜백 의미 → Task 3(콜백)·Task 5(시연). ✅
 - §12.4 컴포넌트 → File Structure 전부 대응. §12.5 테스트 → Task 1/3/4 테스트 + Task 5 dry-run 구동. §12.6 언어 경계 → Task 6. ✅
 

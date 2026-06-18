@@ -41,7 +41,7 @@ open dashboard/site/index.html
 1. **repo 공개** — Settings → General → Danger Zone → Change visibility → Public. (무료 플랜은 public repo에서만 Pages 동작 — private면 "Upgrade or make this repository public"만 뜸.)
 2. **Pages 소스 지정** — Settings → Pages → Source = **GitHub Actions**. (이걸 먼저 안 켜면 머지돼도 `deploy-pages` 단계가 실패.)
 3. **머지/푸시** — main에 `dashboard/**` 변경이 들어가면 `.github/workflows/pages.yml`이 빌드·배포.
-4. 공개 URL: `https://benidjor.github.io/ecommerce-user-activity-log/`(반영까지 ~1분)
+4. 공개 URL: `https://benidjor.github.io/ecommerce-user-activity-log/`(반영까지 약 1분)
 
 이후엔 main push마다 자동 재배포. 자세한 실패 패턴은 [트러블슈팅 문서](../troubleshooting/dashboard-build-deploy.md) 참고.
 
@@ -60,8 +60,8 @@ open dashboard/site/index.html
 - Retention — 코호트 (첫 활동 주)별 경과 주차 distinct user 비율 (`mart_retention`)
 
 ### 6.2. 데이터 경계 효과 (버그 아님, 정상)
-- KST 파티션 경계 — 원본은 UTC 2019-10~11. KST (+9h) 변환으로 2019-11-30 밤 활동 일부가 **2019-12-01 KST**로 넘어와 부분 일 (약 8.6만 user)이 생김. 2019-12은 이 하루뿐이라 DAU=MAU → Stickiness=1.0. Stickiness 차트는 이 점을 제외해 그림.
-- WAU 첫 주 — ISO 주 (월요일 시작)라 첫 점이 **2019-09-30 (월)**. 데이터는 2019-10-01부터라 첫 주는 2019-10-01~2019-10-06만 든 부분 주.
+- KST 파티션 경계 — 원본은 UTC 2019-10–11. KST (+9h) 변환으로 2019-11-30 밤 활동 일부가 **2019-12-01 KST**로 넘어와 부분 일 (약 8.6만 user)이 생김. 2019-12은 이 하루뿐이라 DAU=MAU → Stickiness=1.0. Stickiness 차트는 이 점을 제외해 그림.
+- WAU 첫 주 — ISO 주 (월요일 시작)라 첫 점이 **2019-09-30 (월)**. 데이터는 2019-10-01부터라 첫 주는 2019-10-01–2019-10-06만 든 부분 주.
 
 ### 6.3. 렌더 검증 (선택)
 헤드리스 Chrome로 차트까지 렌더된 스크린샷 확인:

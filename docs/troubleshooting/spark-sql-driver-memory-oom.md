@@ -17,9 +17,9 @@ spark-sql --conf spark.sql.session.timeZone=UTC -f sql/wau.sql
 
 ## 원인
 
-- `spark-sql` CLI는 `--driver-memory`를 주지 않으면 **드라이버 힙이 기본값 (~1g 미만)**으로 시작됨.
+- `spark-sql` CLI는 `--driver-memory`를 주지 않으면 **드라이버 힙이 기본값 (약 1g 미만)**으로 시작됨.
   local 모드에서는 드라이버 JVM이 곧 실행자라, 이 힙이 집계 작업 전체의 메모리 한도.
-- `session_id`는 결정적 생성 id (`user_id + "_" + unix(세션시작)`, 설계 결정 1)라 **카디널리티가 `user_id`보다 훨씬 높음** (주당 사용자 ~80만~150만 vs 세션 ~150만~470만)
+- `session_id`는 결정적 생성 id (`user_id + "_" + unix(세션시작)`, 설계 결정 1)라 **카디널리티가 `user_id`보다 훨씬 높음** (주당 사용자 약 80만–150만 vs 세션 약 150만–470만)
   `COUNT(DISTINCT)`는 distinct 집합을 메모리에 들고 집계하므로, 카디널리티가 높을수록 힙을 많이 씀.
 - 그래서 user WAU는 통과하고 session WAU에서만 실패함.
   샘플 (20만 행)은 distinct 규모가 작아 기본 힙으로도 충분.
