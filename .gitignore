@@ -40,6 +40,9 @@ dashboard/.venv/
 *.iml
 .DS_Store
 
+# === understand-anything 지식 그래프(생성 산출물 — /understand로 재생성) ===
+.understand-anything/
+
 # === 로그 ===
 *.log
 logs/
